@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>Echo Halo | Auditory-Tactile Landscape for HSP</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #050608;
+      color: #f5f5f5;
+    }
+
+    #container {
+      position: fixed;
+      inset: 0;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* 左側 HUD：Echo Halo 文字敘事區 */
+    #hud {
+      position: fixed;
+      left: 16px;
+      top: 16px;
+      bottom: 16px;
+      width: 360px;
+      padding: 16px 20px;
+      box-sizing: border-box;
+      background: rgba(5, 6, 8, 0.86);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
+    #hud h1 {
+      font-size: 22px;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    #hud h2 {
+      font-size: 14px;
+      font-weight: 500;
+      margin: 0 0 12px 0;
+      opacity: 0.85;
+    }
+
+    #hud h3 {
+      font-size: 14px;
+      margin: 16px 0 4px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    #hud p {
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 4px 0 6px;
+      opacity: 0.9;
+    }
+
+    #hud ul {
+      padding-left: 16px;
+      margin: 4px 0 6px;
+    }
+
+    #hud li {
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 4px;
+      opacity: 0.9;
+    }
+
+    #hud .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    #hud small {
+      font-size: 11px;
+      opacity: 0.7;
+    }
+
+    /* 右下情境按鈕 */
+    #scenario-buttons {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    #scenario-buttons button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      background: rgba(15, 18, 24, 0.92);
+      color: #f5f5f5;
+      box-shadow: 0 0 0 1px rgba(140, 160, 200, 0.25);
+      backdrop-filter: blur(12px);
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    #scenario-buttons button:hover {
+      background: rgba(40, 70, 110, 0.95);
+      box-shadow: 0 0 16px rgba(120, 180, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    #scenario-buttons button:active {
+      transform: translateY(0);
+      box-shadow: 0 0 8px rgba(120, 180, 255, 0.25);
+    }
+
+    /* 右上 HUD：即時狀態數值 */
+    #status-overlay {
+      position: fixed;
+      right: 20px;
+      top: 16px;
+      min-width: 220px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(5, 6, 10, 0.9);
+      box-shadow: 0 0 0 1px rgba(110, 130, 170, 0.35);
+      font-size: 12px;
+      line-height: 1.5;
+      z-index: 5;
+      backdrop-filter: blur(16px);
+    }
+
+    #status-overlay .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    #status-overlay .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(60, 80, 120, 0.9);
+    }
+
+    #status-overlay .subtitle {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    /* dat.GUI 微調位置 */
+    .dg.ac {
+      z-index: 6;
+      right: 20px !important;
+      top: 110px !important;
+    }
+
+    @media (max-width: 900px) {
+      #hud {
+        width: 280px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+
+  <!-- Echo Halo 敘事 HUD -->
+  <div id="hud">
+    <div class="label">Title</div>
+    <h1>Echo Halo</h1>
+    <h2>| 高敏感族群的聽覺轉化<br>| Auditory-Tactile Landscape for HSP</h2>
+
+    <h3>Hero Scene｜主視覺情境</h3>
+    <p>
+      在 2030 年的城市裡，窗外是飛行車與高架橋交織的冷色噪音軌跡。一位具有高敏感特質的使用者，坐在溫暖的書桌前，手掌輕觸窗台上的 Echo Halo。
+      纖維此刻順服地倒向一側，散出溫暖琥珀色光芒——在混亂聲景中，形成一圈可依靠的平靜光暈。
+    </p>
+
+    <h3>Design Philosophy｜設計理念</h3>
+    <p>Echo Halo 的核心不是「隔絕」聲音，而是賦予高敏感族群在喧囂時代中，主動轉化焦慮的能力。</p>
+    <ul>
+      <li>在感官過載的城市裡，我們將無形的聽覺壓力，轉化為可觸摸、可觀看的溫柔地景。</li>
+      <li>透過「撫摸」這個原始本能，重建人與環境之間的安全連結，而非切斷連結。</li>
+      <li>引入「時間」維度，讓產品隨環境聲音歷史而生長、變形，成為獨一無二的居家雕塑與情緒夥伴。</li>
+    </ul>
+
+    <h3>Problem Context｜問題脈絡</h3>
+    <p><strong>① 無孔不入的環境侵入</strong><br>
+      2030 年的高密度城市，使持續性低頻噪音與突發高頻聲響成為居家常態，無法完全物理隔絕。
+    </p>
+    <p><strong>② 高敏感族群的感官過載</strong><br>
+      HSP 對聲音刺激的反應更強烈，長期處於警戒狀態，容易能量耗竭與慢性焦慮。
+    </p>
+    <p><strong>③ 被動防禦的孤獨感</strong><br>
+      現有方案多為耳塞、降噪耳機等「切斷連結」形式，缺乏情感支持，亦沒有引導身體主動調節的機制。
+    </p>
+
+    <h3>Product Diagram｜產品機能結構</h3>
+    <ul>
+      <li><strong>液態矽膠光纖層</strong><br>
+        Liquid Silicone Optical Fibers：模擬生物絨毛的親膚觸感，兼具導光與柔性形變能力，將聲音譯成可撫摸的「風痕」。</li>
+      <li><strong>AI 情緒光譜轉譯</strong><br>
+        紫光：高頻焦慮音訊；暖黃光：安撫後平靜狀態；緩慢呼吸光：背景白噪音的穩定存在。</li>
+      <li><strong>SMA 形狀記憶合金＋電容感測</strong><br>
+        透過 SMA 觸發「炸毛」與「放鬆」動態；電容感測撫摸並回饋微小震動，形成細膩的 Haptic Feedback。</li>
+      <li><strong>聲波向性記憶 Sonic Tropism</strong><br>
+        Echo Halo 會因長期受到單一方向噪音影響，產生偏向、傾斜的有機外形，視覺化「風剪記憶」。</li>
+    </ul>
+
+    <small>提示：在右側面板調整 Noise Index、Mode 與 CMF 配色，或點選右下角情境按鈕，觀察 Echo Halo 如何將噪音轉成可依附的風與光的節奏。</small>
+  </div>
+
+  <!-- 即時狀態顯示 -->
+  <div id="status-overlay">
+    <div class="row">
+      <span>Noise Comfort Index</span>
+      <span id="noise-value">0</span>
+    </div>
+    <div class="row">
+      <span>Level</span>
+      <span id="noise-label" class="tag">測試中</span>
+    </div>
+    <div class="row">
+      <span>State</span>
+      <span id="state-label">Initialising…</span>
+    </div>
+    <div class="subtitle" id="hint-label">
+      跟著草束的節奏一起呼吸。
+    </div>
+  </div>
+
+  <!-- 情境按鈕 -->
+  <div id="scenario-buttons">
+    <button id="btn-morning">Morning Commute</button>
+    <button id="btn-afternoon">Focus Afternoon</button>
+    <button id="btn-night">Night Shock</button>
+  </div>
+
+  <!-- three.js / controls / dat.GUI -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dat.gui@0.7.9/build/dat.gui.min.js"></script>
+
+  <script>
+    let scene, camera, renderer, controls;
+    let clock = new THREE.Clock();
+
+    // Echo Halo parts
+    let baseMesh, fiberGroup = new THREE.Group();
+    let innerCoreGroup = new THREE.Group();
+    const fibers = [];
+    const fiberOriginalRotations = [];
+
+    // City / window
+    let cars = [];
+    let ambientLight, dirLight;
+    let windowArea;
+
+    // Audio
+    let audioContext = null;
+    let analyser = null;
+    let dataArray = null;
+    let useMic = true;
+    let micAvailable = false;
+    let manualNoiseOverride = false;
+
+    // Noise & animation state
+    const params = {
+      noiseIndex: 20,   // 0–100
+      mode: 'Auto',
+      baseTone: 'warmGray',
+      fiberTone: 'neutralReed',
+      shellOpacity: 1.0,
+      useMic: true
+    };
+
+    const statusEls = {
+      noiseValue: document.getElementById('noise-value'),
+      noiseLabel: document.getElementById('noise-label'),
+      stateLabel: document.getElementById('state-label'),
+      hintLabel: document.getElementById('hint-label')
+    };
+
+    const baseToneMap = {
+      warmGray: 0xb5b2a4,
+      sand: 0xc2b59b,
+      deepInk: 0x1e272b,
+      darkRock: 0x15171b
+    };
+
+    const fiberToneMap = {
+      neutralReed: 0xd2d4c8,
+      softIvory: 0xe7e2d8
+    };
+
+    // Scenario state
+    const scenarioState = {
+      current: null,
+      startTime: 0
+    };
+
+    init();
+    animate();
+
+    async function init() {
+      const container = document.getElementById('container');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050609);
+
+      camera = new THREE.PerspectiveCamera(
+        45,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        100
+      );
+      camera.position.set(4.5, 3.0, 5.5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1.0, 0);
+      controls.enableDamping = true;
+
+      // Lights
+      ambientLight = new THREE.AmbientLight(0x404a60, 0.9);
+      scene.add(ambientLight);
+
+      dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+      dirLight.position.set(5, 10, 3);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      // Room & desk
+      createRoomAndDesk();
+      createEchoHalo();
+      createWindowCity();
+
+      setupGUI();
+      setupScenarioButtons();
+
+      window.addEventListener('resize', onWindowResize, false);
+
+      // Try to init mic
+      await initAudio();
+
+      if (!micAvailable) {
+        params.useMic = false;
+        useMic = false;
+        manualNoiseOverride = true;
+      } else {
+        statusEls.stateLabel.textContent = 'Mic 採樣中';
+      }
+    }
+
+    function createRoomAndDesk() {
+      const deskGeom = new THREE.BoxGeometry(6, 0.2, 3);
+      const deskMat = new THREE.MeshStandardMaterial({
+        color: 0x3b3a3a,
+        roughness: 0.65,
+        metalness: 0.05
+      });
+      const desk = new THREE.Mesh(deskGeom, deskMat);
+      desk.position.set(0, 0.0, 0);
+      desk.receiveShadow = true;
+      desk.castShadow = false;
+      scene.add(desk);
+
+      // Back wall
+      const wallGeom = new THREE.PlaneGeometry(10, 5);
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0x0c1016,
+        roughness: 0.9,
+        metalness: 0.0
+      });
+      const backWall = new THREE.Mesh(wallGeom, wallMat);
+      backWall.position.set(0, 2.5, -1.8);
+      scene.add(backWall);
+
+      // Side wall (left)
+      const sideWallGeom = new THREE.PlaneGeometry(5, 5);
+      const sideWallMat = new THREE.MeshStandardMaterial({
+        color: 0x05080b,
+        roughness: 0.9,
+        metalness: 0.0
+      });
+      const sideWall = new THREE.Mesh(sideWallGeom, sideWallMat);
+      sideWall.position.set(-3, 2.5, 0);
+      sideWall.rotation.y = Math.PI / 2;
+      scene.add(sideWall);
+
+      // Simple laptop block
+      const laptopGeom = new THREE.BoxGeometry(1.2, 0.06, 0.8);
+      const laptopMat = new THREE.MeshStandardMaterial({
+        color: 0x20252a,
+        roughness: 0.4
+      });
+      const laptop = new THREE.Mesh(laptopGeom, laptopMat);
+      laptop.position.set(-1.2, 0.15, -0.6);
+      laptop.castShadow = true;
+      laptop.receiveShadow = true;
+      scene.add(laptop);
+
+      // Laptop screen (upright)
+      const screenGeom = new THREE.BoxGeometry(1.2, 0.8, 0.04);
+      const screenMat = new THREE.MeshStandardMaterial({
+        color: 0x10141b,
+        emissive: 0x202838,
+        emissiveIntensity: 0.4
+      });
+      const screen = new THREE.Mesh(screenGeom, screenMat);
+      screen.position.set(-1.2, 0.55, -0.2);
+      scene.add(screen);
+
+      // Simple books
+      for (let i = 0; i < 3; i++) {
+        const bookGeom = new THREE.BoxGeometry(0.25, 0.04, 0.18);
+        const bookMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color().setHSL(0.6 + 0.03 * i, 0.35, 0.55),
+          roughness: 0.8
+        });
+        const book = new THREE.Mesh(bookGeom, bookMat);
+        book.position.set(0.8 + 0.3 * i, 0.12, -0.9);
+        book.castShadow = true;
+        scene.add(book);
+      }
+    }
+
+    function createEchoHalo() {
+      const haloGroup = new THREE.Group();
+      haloGroup.position.set(0, 0.21, -0.2);
+
+      // Base
+      const baseGeom = new THREE.SphereGeometry(0.5, 48, 48);
+      baseGeom.scale(1.3, 0.55, 1.3);
+      const baseMat = new THREE.MeshStandardMaterial({
+        color: baseToneMap[params.baseTone],
+        roughness: 0.85,
+        metalness: 0.05
+      });
+      baseMesh = new THREE.Mesh(baseGeom, baseMat);
+      baseMesh.castShadow = true;
+      baseMesh.receiveShadow = true;
+      haloGroup.add(baseMesh);
+
+      // Inner core (剖視時可見)
+      const coreBaseGeom = new THREE.SphereGeometry(0.2, 24, 24);
+      const coreBaseMat = new THREE.MeshStandardMaterial({
+        color: 0x1a2430,
+        metalness: 0.3,
+        roughness: 0.4
+      });
+      const core = new THREE.Mesh(coreBaseGeom, coreBaseMat);
+      core.position.set(0, 0.05, 0);
+      innerCoreGroup.add(core);
+
+      const ledGeom = new THREE.SphereGeometry(0.12, 16, 16);
+      const ledMat = new THREE.MeshStandardMaterial({
+        color: 0xfff0b5,
+        emissive: 0xffe29c,
+        emissiveIntensity: 1.2,
+        roughness: 0.2
+      });
+      const led = new THREE.Mesh(ledGeom, ledMat);
+      led.position.set(0.1, 0.12, 0);
+      innerCoreGroup.add(led);
+
+      const micGeom = new THREE.CylinderGeometry(0.05, 0.05, 0.14, 24);
+      const micMat = new THREE.MeshStandardMaterial({
+        color: 0x4f5c68,
+        roughness: 0.4,
+        metalness: 0.7
+      });
+      const mic = new THREE.Mesh(micGeom, micMat);
+      mic.rotation.z = Math.PI / 2;
+      mic.position.set(-0.14, 0.12, 0);
+      innerCoreGroup.add(mic);
+
+      innerCoreGroup.position.set(0, 0.12, 0);
+      haloGroup.add(innerCoreGroup);
+
+      // Fibers
+      const fiberCount = 26;
+      const fiberHeight = 1.4;
+      const fiberGeom = new THREE.CylinderGeometry(0.02, 0.03, fiberHeight, 10, 1, true);
+      const fiberMat = new THREE.MeshStandardMaterial({
+        color: fiberToneMap[params.fiberTone],
+        roughness: 0.6,
+        metalness: 0.1,
+        emissive: 0x000000,
+        emissiveIntensity: 0.0
+      });
+
+      for (let i = 0; i < fiberCount; i++) {
+        const fiber = new THREE.Mesh(fiberGeom, fiberMat.clone());
+        fiber.castShadow = true;
+
+        const angle = (i / fiberCount) * Math.PI * 2;
+        const radius = 0.12 + Math.random() * 0.09;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+
+        fiber.position.set(x, 0.55, z);
+        fiber.rotation.z = (Math.random() - 0.5) * 0.35;
+        fiber.rotation.x = (Math.random() - 0.5) * 0.35;
+
+        fibers.push(fiber);
+        fiberOriginalRotations.push({
+          x: fiber.rotation.x,
+          y: fiber.rotation.y,
+          z: fiber.rotation.z
+        });
+
+        fiberGroup.add(fiber);
+      }
+
+      haloGroup.add(fiberGroup);
+      scene.add(haloGroup);
+    }
+
+    function createWindowCity() {
+      // Window frame on back wall
+      const windowGeom = new THREE.PlaneGeometry(3.0, 1.8);
+      const windowMat = new THREE.MeshBasicMaterial({
+        color: 0x050a12,
+        transparent: true,
+        opacity: 0.9
+      });
+
+      windowArea = new THREE.Mesh(windowGeom, windowMat);
+      windowArea.position.set(0.0, 2.4, -1.79);
+      scene.add(windowArea);
+
+      // City blocks
+      const cityGroup = new THREE.Group();
+      const buildingGeom = new THREE.BoxGeometry(0.3, 0.8, 0.3);
+
+      for (let i = 0; i < 10; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color().setHSL(0.6 + 0.05 * Math.random(), 0.25, 0.18 + 0.2 * Math.random()),
+          transparent: true,
+          opacity: 0.85
+        });
+        const b = new THREE.Mesh(buildingGeom, mat);
+        b.position.set(
+          (Math.random() - 0.5) * 2.4,
+          2.0 + Math.random() * 0.6,
+          -1.7 - Math.random() * 0.2
+        );
+        cityGroup.add(b);
+      }
+
+      // Simple moving cars (光條)
+      const carGeom = new THREE.BoxGeometry(0.35, 0.08, 0.05);
+      for (let i = 0; i < 4; i++) {
+        const carMat = new THREE.MeshBasicMaterial({
+          color: 0xffddaa,
+          transparent: true,
+          opacity: 0.8
+        });
+        const car = new THREE.Mesh(carGeom, carMat);
+        car.position.set(-1.3 - i * 0.5, 1.55 + (i % 2) * 0.12, -1.73);
+        car.userData.speed = 0.6 + Math.random() * 0.6;
+        cars.push(car);
+        cityGroup.add(car);
+      }
+
+      scene.add(cityGroup);
+    }
+
+    function setupGUI() {
+      const gui = new dat.GUI({ width: 280 });
+
+      const noiseFolder = gui.addFolder('Noise Comfort Index');
+      noiseFolder.add(params, 'useMic').name('使用麥克風').onChange(v => {
+        useMic = v && micAvailable;
+        manualNoiseOverride = !useMic;
+        if (!micAvailable && v) {
+          alert('無法啟用麥克風，請檢查權限或重新整理。將改用手動控制噪音值。');
+          params.useMic = false;
+        }
+      });
+      noiseFolder.add(params, 'noiseIndex', 0, 100).step(1).name('手動噪音值').onChange(v => {
+        manualNoiseOverride = true;
+      });
+      noiseFolder.open();
+
+      const modeFolder = gui.addFolder('Mode 模式');
+      modeFolder.add(params, 'mode', ['Auto', 'Calm', 'Eco']).name('運作模式');
+      modeFolder.open();
+
+      const cmfFolder = gui.addFolder('CMF 外觀');
+      cmfFolder.add(params, 'baseTone', {
+        '暖灰 Warm Gray': 'warmGray',
+        '沙色 Sand': 'sand',
+        '墨綠 Deep Ink': 'deepInk',
+        '暗岩 Dark Rock': 'darkRock'
+      }).name('底座色').onChange(updateBaseTone);
+      cmfFolder.add(params, 'fiberTone', {
+        '綠灰 Neutral Reed': 'neutralReed',
+        '米白 Soft Ivory': 'softIvory'
+      }).name('纖維色').onChange(updateFiberTone);
+      cmfFolder.add(params, 'shellOpacity', 0.25, 1.0).step(0.05).name('外殼透明度').onChange(updateShellOpacity);
+      cmfFolder.open();
+    }
+
+    function setupScenarioButtons() {
+      document.getElementById('btn-morning').addEventListener('click', () => {
+        triggerScenario('morning');
+      });
+      document.getElementById('btn-afternoon').addEventListener('click', () => {
+        triggerScenario('afternoon');
+      });
+      document.getElementById('btn-night').addEventListener('click', () => {
+        triggerScenario('night');
+      });
+    }
+
+    function triggerScenario(name) {
+      scenarioState.current = name;
+      scenarioState.startTime = clock.getElapsedTime();
+
+      if (name === 'morning') {
+        params.mode = 'Auto';
+        params.noiseIndex = 60;
+        manualNoiseOverride = true;
+        statusEls.stateLabel.textContent = '晨間車流 · 警戒但可控';
+        statusEls.hintLabel.textContent = '觀察纖維略向一側偏斜的「側風」姿態。';
+      } else if (name === 'afternoon') {
+        params.mode = 'Calm';
+        params.noiseIndex = 20;
+        manualNoiseOverride = true;
+        statusEls.stateLabel.textContent = '午後專注 · 桌上風景';
+        statusEls.hintLabel.textContent = '讓 Echo Halo 留在視覺周邊，成為低存在感的陪伴物。';
+      } else if (name === 'night') {
+        params.mode = 'Calm';
+        params.noiseIndex = 90;
+        manualNoiseOverride = true;
+        statusEls.stateLabel.textContent = '夜間突發爆音 · 安撫模式';
+        statusEls.hintLabel.textContent = '先跟著收緊 → 再一起進入慢呼吸節奏。';
+      }
+    }
+
+    function updateBaseTone() {
+      if (!baseMesh) return;
+      baseMesh.material.color.setHex(baseToneMap[params.baseTone]);
+    }
+
+    function updateFiberTone() {
+      fibers.forEach(f => {
+        f.material.color.setHex(fiberToneMap[params.fiberTone]);
+      });
+    }
+
+    function updateShellOpacity() {
+      if (!baseMesh) return;
+      baseMesh.material.transparent = params.shellOpacity < 0.99;
+      baseMesh.material.opacity = params.shellOpacity;
+    }
+
+    async function initAudio() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(stream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        const bufferLength = analyser.fftSize;
+        dataArray = new Uint8Array(bufferLength);
+        source.connect(analyser);
+        micAvailable = true;
+        useMic = true;
+      } catch (err) {
+        console.warn('Mic error: ', err);
+        micAvailable = false;
+      }
+    }
+
+    function getMicLevel() {
+      if (!analyser || !dataArray) return 0;
+      analyser.getByteTimeDomainData(dataArray);
+      let sum = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        const v = (dataArray[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / dataArray.length);
+      // 粗略放大，讓說話 / 拍手可以有明顯變化
+      let level = rms * 300;
+      if (level > 1) level = 1;
+      return level;
+    }
+
+    function updateNoiseFromMic(delta) {
+      if (!useMic || !micAvailable) return;
+
+      const lvl = getMicLevel();
+      const targetIndex = lvl * 100; // 0–100
+      // 平滑過渡
+      params.noiseIndex += (targetIndex - params.noiseIndex) * Math.min(1, delta * 3);
+    }
+
+    function mapNoiseToLevel(n) {
+      if (n < 25) return 'L1';
+      if (n < 50) return 'L2';
+      if (n < 75) return 'L3';
+      return 'L4';
+    }
+
+    function updateStatusOverlay() {
+      const n = Math.round(params.noiseIndex);
+      const level = mapNoiseToLevel(n);
+      statusEls.noiseValue.textContent = n;
+
+      let labelText = '';
+      let tagColor = '#4b607f';
+
+      if (level === 'L1') {
+        labelText = '舒適';
+        tagColor = '#4ea37a';
+      } else if (level === 'L2') {
+        labelText = '可接受';
+        tagColor = '#e2b35c';
+      } else if (level === 'L3') {
+        labelText = '高壓';
+        tagColor = '#e4775f';
+      } else {
+        labelText = '爆擊 · 建議安撫';
+        tagColor = '#d04b7c';
+      }
+
+      statusEls.noiseLabel.textContent = labelText;
+      statusEls.noiseLabel.style.background = tagColor;
+    }
+
+    function updateEchoHaloAnimation(delta) {
+      const n = params.noiseIndex;
+      const level = mapNoiseToLevel(n);
+
+      // 基礎振幅 & 速度設定
+      let amp = THREE.MathUtils.mapLinear(n, 0, 100, 0.05, 0.35);
+      let speed = THREE.MathUtils.mapLinear(n, 0, 100, 0.4, 1.6);
+
+      if (params.mode === 'Calm') {
+        amp = 0.12;
+        speed = 0.5;
+      } else if (params.mode === 'Eco') {
+        amp = 0.03;
+        speed = 0.15;
+      }
+
+      const t = clock.getElapsedTime();
+
+      // 夜間 Night Shock：先低頭 2 秒 → 再慢呼吸
+      let extraBow = 0;
+      if (scenarioState.current === 'night') {
+        const elapsed = t - scenarioState.startTime;
+        if (elapsed < 2.0) {
+          extraBow = THREE.MathUtils.mapLinear(elapsed, 0, 2, 0, 0.45);
+        } else {
+          // 進入長週期呼吸（4 上 6 下）
+          const breathT = (elapsed - 2.0) / 10.0;
+          const phase = (breathT % 1.0);
+          const breath = phase < 0.4
+            ? phase / 0.4
+            : 1.0 - (phase - 0.4) / 0.6;
+          extraBow = 0.45 * breath;
+          amp = 0.18 * (0.4 + 0.6 * breath);
+          speed = 0.5;
+        }
+      }
+
+      // 草束擺動（保持 S 型、不要亂抖）
+      fibers.forEach((fiber, i) => {
+        const baseRot = fiberOriginalRotations[i];
+        const offset = i * 0.15;
+        const s = Math.sin(t * speed + offset);
+        const s2 = Math.sin(t * speed * 0.5 - offset * 0.7);
+
+        fiber.rotation.x = baseRot.x + s * amp * 0.7 + s2 * amp * 0.3 + extraBow;
+        fiber.rotation.z = baseRot.z + s2 * amp * 0.6;
+      });
+
+      // 光效：依 level 調整色溫 & 呼吸節奏
+      let baseColor = new THREE.Color(0x000000);
+      let targetEmissive = new THREE.Color(0x000000);
+      let intensity = 0.0;
+      let cycle = 6.0; // 秒
+
+      if (level === 'L1') {
+        targetEmissive.set(0xfff2d0); // 暖白
+        intensity = 0.2;
+        cycle = 12.0;
+      } else if (level === 'L2') {
+        targetEmissive.set(0xffddaa);
+        intensity = 0.35;
+        cycle = 8.0;
+      } else if (level === 'L3') {
+        // 暖白與淡藍之間來回偏移
+        const mix = 0.5 + 0.5 * Math.sin(t * 0.25);
+        const warm = new THREE.Color(0xffe6c4);
+        const cool = new THREE.Color(0xaad5ff);
+        targetEmissive.copy(warm).lerp(cool, mix);
+        intensity = 0.5;
+        cycle = 7.0;
+      } else { // L4 爆擊：長週期呼吸光
+        const warm = new THREE.Color(0xffe6c4);
+        const cool = new THREE.Color(0x9fd8ff);
+        const mix = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin((t / 10.0) * Math.PI * 2));
+        targetEmissive.copy(warm).lerp(cool, mix);
+        intensity = 0.9;
+        cycle = 10.0;
+      }
+
+      // 呼吸節奏：4 秒上升 + 6 秒下降的非對稱波
+      const breathPhase = (t % cycle) / cycle;
+      let breathFactor;
+      if (breathPhase < 4 / cycle) {
+        breathFactor = breathPhase / (4 / cycle); // 上升
+      } else {
+        breathFactor = 1 - (breathPhase - 4 / cycle) / (6 / cycle); // 下降
+      }
+      breathFactor = THREE.MathUtils.clamp(breathFactor, 0, 1);
+
+      const emission = targetEmissive.clone().multiplyScalar(intensity * (0.35 + 0.65 * breathFactor));
+
+      fibers.forEach(fiber => {
+        fiber.material.emissive.copy(emission);
+        fiber.material.emissiveIntensity = 1.0;
+      });
+
+      // Inner LED 同步呼吸
+      innerCoreGroup.children.forEach(child => {
+        if (child.material && child.material.emissive) {
+          child.material.emissive.copy(emission);
+          child.material.emissiveIntensity = 1.2;
+        }
+      });
+
+      // 模式對應狀態文字
+      if (params.mode === 'Calm') {
+        statusEls.stateLabel.textContent = '呼吸引導中 · Calm Mode';
+      } else if (params.mode === 'Eco') {
+        statusEls.stateLabel.textContent = '低能耗陪伴 · Eco Mode';
+      } else if (params.mode === 'Auto' && scenarioState.current === null) {
+        statusEls.stateLabel.textContent = micAvailable && useMic
+          ? '即時噪音感測 · Auto Mode'
+          : '手動噪音模擬 · Auto Mode';
+      }
+    }
+
+    function updateCars(delta) {
+      const t = clock.getElapsedTime();
+
+      let baseSpeed = 0.6;
+      let brightness = 0.8;
+
+      if (scenarioState.current === 'morning') {
+        baseSpeed = 1.2;
+        brightness = 1.0;
+      } else if (scenarioState.current === 'afternoon') {
+        baseSpeed = 0.4;
+        brightness = 0.6;
+      } else if (scenarioState.current === 'night') {
+        const elapsed = t - scenarioState.startTime;
+        if (elapsed > 0.8 && elapsed < 1.6) {
+          // 夜間突然一台高亮度車衝過
+          baseSpeed = 2.3;
+          brightness = 1.4;
+        } else {
+          baseSpeed = 0.5;
+          brightness = 0.5;
+        }
+      }
+
+      cars.forEach((car, i) => {
+        car.position.x += baseSpeed * delta * car.userData.speed;
+        if (car.position.x > 1.6) {
+          car.position.x = -1.6;
+        }
+        car.material.opacity = Math.min(1.0, brightness);
+      });
+
+      // Window tint based on scenario
+      if (windowArea) {
+        if (scenarioState.current === 'morning') {
+          windowArea.material.color.set(0x050c16);
+        } else if (scenarioState.current === 'afternoon') {
+          windowArea.material.color.set(0x0c1216);
+        } else if (scenarioState.current === 'night') {
+          windowArea.material.color.set(0x03050a);
+        } else {
+          windowArea.material.color.set(0x050a12);
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+
+      if (useMic && micAvailable && params.mode === 'Auto') {
+        updateNoiseFromMic(delta);
+      }
+
+      updateEchoHaloAnimation(delta);
+      updateCars(delta);
+      updateStatusOverlay();
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  </script>
+</body>
+</html>
+
